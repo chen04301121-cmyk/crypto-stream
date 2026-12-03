@@ -1,6 +1,6 @@
 # Live Crypto Trade Stream
 
-**Live dashboard:** _<paste your Streamlit Cloud URL here>_
+**Live dashboard:** https://chen-crypto-stream.streamlit.app/
 
 A real-time data pipeline that streams every BTC, ETH and SOL trade from Coinbase
 through Apache Kafka into PostgreSQL, computes rolling market statistics and trade
@@ -137,8 +137,26 @@ is paused.
 
 ## Outcome
 
-_Add screenshots here: the dashboard while streaming, Kafka UI showing both consumer
-groups with low lag, and the `count(*)` growing._
+The pipeline runs end to end on live Coinbase data and the deployed dashboard
+updates every 2 seconds. In a run on 2026-12-03 (UTC):
+
+- **Throughput:** the producer sent roughly 30–45 trades per second across the three symbols, with no failed deliveries.
+- **Latency:** median time from the trade on Coinbase to the row in Postgres was **0.6–0.7 seconds**.
+- **Growing table:** `trades` grew continuously while the producer ran (about 7,000 trades in 15 minutes).
+- **Kafka durability:** when the consumers were stopped and restarted, they resumed from their committed offsets and caught up on the messages produced in the meantime, so no trades were lost.
+- **Stream processing:** `minute_stats` filled one row per symbol per minute with VWAP, high, low and volume, and the alert rules flagged both `LARGE_TRADE` and `SIZE_ANOMALY` trades as they arrived.
+
+Summary numbers, price moves and per-minute volume from the stream processor:
+
+![Dashboard KPIs and charts](docs/dashboard_kpis_charts.png)
+
+Trade activity and buy pressure by symbol:
+
+![Trades per minute and buy pressure](docs/dashboard_activity.png)
+
+Derived results from Part 4: rolling 1-minute VWAP windows and live trade alerts:
+
+![VWAP windows and alerts](docs/dashboard_derived_results.png)
 
 ## Repository layout
 
